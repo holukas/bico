@@ -1,6 +1,6 @@
 # BICO Changelog
 
-## Unreleased
+## v2.0.4 | 18 Dec 2026
 
 - Fixed: data block `QCL-ISO` (CH-LAE 2008) wrote `'datablock': 'QCL-L2'`, so its columns were named `[QCL-L2]`.
   All variables had gain 1 and the unit `nmol+1 mol-1`. The isotopologues and `CO2_CALIBRATED` are now in
@@ -11,6 +11,8 @@
 - Changed: data block `QCL-L` (CH-LAE 2005): `N2O_DRY`, `CO2_DRY` and `H2O_DRY` are now `N2O` (nmol mol-1), `CO2`
   (umol mol-1) and `H2O` (mmol mol-1). The sample air was not dried, so the values are not dry mole fractions.
 - Docs: the notes of the three blocks give the campaigns, the meaning of the status values and the scaling.
+- Docs: new note `MGA4-R1` for the MIRO multi-gas analyzer (CO2, H2O, N2O, COS) logged by `rECord`. The note
+  `IRGA75-R2` lists the aliases `TEMP_DSI`, `PRESS_DSI` and `LI75DS_STATUS_CODE`.
 
 ## v2.0.3 | 28 Jun 2026
 
