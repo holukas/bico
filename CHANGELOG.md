@@ -1,5 +1,28 @@
 # BICO Changelog
 
+## v2.0.4 | 18 Dec 2026
+
+- Changed (breaking): the data blocks `QCL-ISO`, `QCL-L` and `QCL-L2` write new output column names. If your
+  scripts or EddyPro metadata files use the old names, update them.
+- Fixed: data block `QCL-ISO` (CH-LAE 2008) had the tag `'datablock': 'QCL-L2'`, so its column names had the tag
+  `[QCL-L2]`. The column names now have the tag `[QCL-ISO]`.
+- Fixed: data block `QCL-ISO` (CH-LAE 2008) used gain 1 and the unit `nmol+1 mol-1` for all variables. The new
+  values are:
+  - `12C16O18O`, `12C16O2` and `13C16O2`: unit `umol+1 mol-1`, gain 1000.
+  - `CO2_CALIBRATED`: unit `umol+1 mol-1`, gain 10000.
+  - `d13C` and `d18O`: unit `permil`, gain 10000, offset 1000.
+- Fixed: data block `QCL-L2` (CH-LAE 2005) contains no QCL data. Its 16 bytes are a second copy of the LI-7500
+  record. The block now uses the layout of `IRGA75-A`, and each variable name starts with `IRGA75_COPY_`. The old
+  `_MAYBE_*` variables were bytes of this LI-7500 record.
+- Changed: data block `QCL-L` (CH-LAE 2005): the variables `N2O_DRY`, `CO2_DRY` and `H2O_DRY` are now `N2O`
+  (nmol mol-1), `CO2` (umol mol-1) and `H2O` (mmol mol-1). The system did not dry the sample air, so these values
+  are not dry mole fractions.
+- Docs: the notes for `QCL-ISO`, `QCL-L` and `QCL-L2` give the measurement campaigns, the meaning of the status
+  values and the scaling.
+- Docs: new note `MGA4-R1` for the MIRO multi-gas analyzer. This analyzer measures CO2, H2O, N2O and COS. The
+  logging script `rECord` writes its data.
+- Docs: the note `IRGA75-R2` lists the aliases `TEMP_DSI`, `PRESS_DSI` and `LI75DS_STATUS_CODE`.
+
 ## v2.0.3 | 28 Jun 2026
 
 - Fixed: the avoid-duplicates check scanned the whole output folder (`file_id='*'`), so plots, logs and settings

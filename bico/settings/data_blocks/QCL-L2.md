@@ -1,34 +1,28 @@
 # QCL-L2
 
-!!! THIS FORMAT IS UNCERTAIN, SEE DETAILS BELOW
+**This block holds no QCL data.** At CH-LAE, setup period `2005_2` (30 September to 11 October 2005), the place of
+the QCL record holds a second copy of the LI-7500 record. The field notebook says the same: until
+2005-10-11 11:38 the files contain the IRGA data twice instead of the QCL data.
+
+The block therefore has the layout of `IRGA75-A`. Its variables carry the prefix `IRGA75_COPY_`, so that nobody
+reads them as QCL data.
+
+## Evidence
+
+- The block has 16 bytes, the size of the `IRGA75-A` record. Its DATA_SIZE byte is 16 and its status byte is 0.
+- In 2000 of 2000 test records of 2005-10-01, the 14 bytes after the first two are the same as the LI-7500
+  record of the same line: GA_DIAG_CODE, H2O_CONC, CO2_CONC, T_BOX, PRESS_BOX and COOLER_V.
 
 ## Variables
 
-- DATA_SIZE ... Data size of current data block, number of bytes in QCL record
-  (2 = missing, 16 = available)
-- STATUS_CODE ... Status information and extension variant information
-    - Most significant bits of this byte (bits 4–7) contain the VARIANT information
-        - On Windows systems (LSB): bits 0-3
-        - Gives variant information according to Table 2 in WE's [sonicread.pdf](../../../docs/sonicread_20190503.pdf)
-        - Example: "6" means variant 6 as listed in Table 2
-    - Least significant bits (bits 0–3) contain STATUS information
-        - On Windows systems (LSB): bits 4-7
-        - converted to integers yields:
-            - 0 ... Status OK (binary 0000), no bits set
-            - 1 ... Old data used (0001), bit 1 set
-            - 2 ... QCL did not respond (0010), bit 2 set
-            - 8 ... QCL data missing (1000), bit 4 set
-        - Original information found in ```extdata.h```:
-            - define QCL_STATUS_OK 0000 /* no bits set    */
-            - define QCL_OLD_DATA_USED 0001 /* bit 1 set    */
-            - define QCL_DID_NOT_RESPOND 0002 /* bit 2 set    */
-            - define QCL_DATA_MISSING 0010 /* bit 4 set    */
-- (???) _MAYBE_N2O_DRY ... CH4 dry mole fraction, mixing ratio, ppb --> uncertain format
-- (???) _MAYBE_CO2_DRY ... CO2 dry mole fraction, mixing ratio, ppb --> uncertain format
-- (???) _MAYBE_H2O_DRY ... H2O dry mole fraction, mixing ratio, ppb --> uncertain format
-- (???) _MAYBE_DUMMY ... 2 extra bytes --> uncertain format
+The same as in `IRGA75-A`, with the prefix `IRGA75_COPY_`. The bit map of the diagnostic byte is not decoded;
+use the `IRGA75-A` block of the same file.
 
---> Assuming all are in dry mole fraction, as this was also the case for other QCL data.
+## History
+
+Up to 2026-12-18, this block read 2 + 4 + 4 + 4 + 2 bytes as `_MAYBE_N2O_DRY`, `_MAYBE_CO2_DRY`,
+`_MAYBE_H2O_DRY` and `_MAYBE_DUMMY`, on the assumption of a QCL record with 2 extra bytes. These values are
+bytes of the LI-7500 record. For example, `_MAYBE_DUMMY` was the cooler voltage of the LI-7500 times 10000.
 
 ## BICO Settings
 
@@ -38,23 +32,6 @@
 
 - Old data block in FCT: data_block_qcl_ver1_var0
 - FCT Source code: --> https://gitlab.ethz.ch/holukas/fct-flux-calculation-tool
-
-# Details
-
-- **It is possible that QCL measurements did not work during this time period, conversion to
-  proper units did not yield realistic values**.
-- Similar to `QCL-L`, but according to notes `QCL-L2` contains 2 extra Bytes.
-- Conversion for `QCL-L` did work, but did not work for `QCL-L2`.
-- This is the QCL version 1 variant 0 according to Werner Eugster's Table 3 in sonicread.pdf (see folder `/docs`)
-- `QCL-L` and `QCL-L2` were used at site CH-LAE from `2005-09-30 11:00` until `2005-11-12 11:00`
-- Raw binary data contains an extra 2 Bytes between `2005-09-30 11:00` and `2005-10-11 11:00` (format `QCL-L2`):
-  during this time the status byte says data is 16 bytes (which is correct), but data are only stored
-  in 12 Bytes + 2 Bytes header = 14 Bytes. Therefore, in that case we read 16 Bytes, but use only
-  the first 12 Bytes after the 2-Byte header for the data output.
-  Either way, the structure in both cases (16 or 14 Bytes length) seems to be the same.
-- However, it seems that the CO2 measurements from the QCL are wrong according to this note in qcldoc_20200515.pdf, p5
-  (see folder `/docs`): "It turned out that the CO2 concentration data were erroneous since a wrong absorption
-  line had been chosen (the one for 13CO2)."
 
 ## Binary info
 

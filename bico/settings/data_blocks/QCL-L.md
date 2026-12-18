@@ -1,31 +1,31 @@
 # QCL-L
 
+Aerodyne QCLAS of Empa for N2O, CO2 and H2O at CH-LAE, setup period `2005_3` (11 October to 12 November 2005).
+The campaign is described in Eugster et al. (2007), Biogeosciences 4, 927-939,
+https://doi.org/10.5194/bg-4-927-2007.
+
 ## Variables
 
-- DATA_SIZE ... Data size of current data block, number of bytes in QCL record
-  (2 = missing, 14 = available)
-- STATUS_CODE ... Status information and extension variant information
-    - Most significant bits of this byte (bits 4–7) contain the VARIANT information
-        - On Windows systems (LSB): bits 0-3
-        - Gives variant information according to Table 2 in WE's [sonicread.pdf](../../../docs/sonicread_20190503.pdf)
-        - Example: "6" means variant 6 as listed in Table 2
-    - Least significant bits (bits 0–3) contain STATUS information
-        - On Windows systems (LSB): bits 4-7
-        - converted to integers yields:
-            - 0 ... Status OK (binary 0000), no bits set
-            - 1 ... Old data used (0001), bit 1 set
-            - 2 ... QCL did not respond (0010), bit 2 set
-            - 8 ... QCL data missing (1000), bit 4 set
-        - Original information found in ```extdata.h```:
-            - define QCL_STATUS_OK 0000 /* no bits set    */
-            - define QCL_OLD_DATA_USED 0001 /* bit 1 set    */
-            - define QCL_DID_NOT_RESPOND 0002 /* bit 2 set    */
-            - define QCL_DATA_MISSING 0010 /* bit 4 set    */
-- N2O_DRY ... CH4 dry mole fraction, mixing ratio, ppb
-- CO2_DRY ... CO2 dry mole fraction, mixing ratio, ppb
-- H2O_DRY ... H2O dry mole fraction, mixing ratio, ppb
+- DATA_SIZE ... number of bytes in the QCL record (2 = missing, 14 = available)
+- STATUS_CODE ... status of the QCL record and the extension variant, one byte
+    - High nibble: VARIANT of the extension (Table 2 of [sonicread.pdf](../../../docs/sonicread_20190503.pdf)).
+      bico reads the bits from the most significant bit, so this is `bit_pos_start` 0 to 4.
+    - Low nibble: STATUS (`bit_pos_start` 4 to 8), from ```extdata.h```:
+        - 0 ... QCL_STATUS_OK: a new QCL value
+        - 1 ... QCL_OLD_DATA_USED: the previous QCL value is repeated, because the QCL is slower than the 20 Hz sonic
+        - 2 ... QCL_DID_NOT_RESPOND
+        - 8 ... QCL_DATA_MISSING (octal 0010)
+    - CH-LAE 2005: variant 0. The QCL sent 5 Hz, so three of four records have status 1. Status 8 marks the
+      calibration of about 50 s at each half-hour mark.
+- N2O ... N2O mole fraction, nmol mol-1
+- CO2 ... CO2 mole fraction, umol mol-1. **Measured on the 13CO2 line (2242.90 cm-1), not on 12CO2, and not
+  calibrated for CO2.** The level drifts by up to 36 umol mol-1 against the LI-7500. The QCL documentation
+  (qcldoc_20200515.pdf, p5, folder `/docs`) also says that a wrong absorption line was chosen.
+- H2O ... H2O mole fraction, mmol mol-1
 
---> Assuming all are in dry mole fraction, as this was also the case for other QCL data.
+The values are probably **not** dry mole fractions: the sample air was not dried, and the H2O was not used to
+convert them (Eugster et al. 2007). Up to 2026-12-18, the variables were named N2O_DRY, CO2_DRY and H2O_DRY,
+and CO2 and H2O were in nmol mol-1.
 
 ## BICO Settings
 
@@ -36,21 +36,6 @@
 - Old data block in FCT: data_block_qcl_ver1_var0
 - FCT Source code: --> https://gitlab.ethz.ch/holukas/fct-flux-calculation-tool
 
-# Details
-
-- Similar to `QCL-L2`
-- Conversion for `QCL-L` did work, but did not work for `QCL-L2`.
-- This is the QCL version 1 variant 0 according to Werner Eugster's Table 3 in sonicread.pdf (see folder `/docs`)
-- `QCL-L` and `QCL-L2` were used at site CH-LAE from `2005-09-30 11:00` until `2005-11-12 11:00`
-- Raw binary data contains an extra 2 Bytes between `2005-09-30 11:00` and `2005-10-11 11:00` (format `QCL-L2`):
-  during this time the status byte says data is 16 bytes (which is correct), but data are only stored
-  in 12 Bytes + 2 Bytes header = 14 Bytes. Therefore, in that case we read 16 Bytes, but use only 
-  the first 12 Bytes after the 2-Byte header for the data output.
-  Either way, the structure in both cases (16 or 14 Bytes length) seems to be the same.
-- However, it seems that the CO2 measurements from the QCL are wrong according to this note in qcldoc_20200515.pdf, p5
-  (see folder `/docs`): "It turned out that the CO2 concentration data were erroneous since a wrong absorption
-  line had been chosen (the one for 13CO2)."
-
 ## Binary info
 
 - B...unsigned char, integer, 1 Byte
@@ -59,3 +44,11 @@
   Big-endian systems store the most significant byte of a word in the smallest address
 - --> https://docs.python.org/3/library/struct.html
 - --> https://docs.python.org/3.1/library/struct.html#format-characters
+
+# Details
+
+- This is QCL version 1, variant 0 of Table 3 in sonicread.pdf (see folder `/docs`).
+- The QCL was connected on 30 September 2005, 11:58. Until 11 October 2005, 11:38, the files contain a second copy of
+  the LI-7500 record in place of the QCL data (block `QCL-L2`).
+- Valid data at CH-LAE: 12 October 2005 08:55 to 4 November 2005. From 5 November the block has no valid values; on
+  11 November it is empty.
