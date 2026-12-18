@@ -1,5 +1,17 @@
 # BICO Changelog
 
+## Unreleased
+
+- Fixed: data block `QCL-ISO` (CH-LAE 2008) wrote `'datablock': 'QCL-L2'`, so its columns were named `[QCL-L2]`.
+  All variables had gain 1 and the unit `nmol+1 mol-1`. The isotopologues and `CO2_CALIBRATED` are now in
+  `umol+1 mol-1` (gains 1000 and 10000), `d13C` and `d18O` in `permil` (gain 10000, offset 1000).
+- Fixed: data block `QCL-L2` (CH-LAE 2005) holds no QCL data. Its 16 bytes are a second copy of the LI-7500 record,
+  so the block now has the layout of `IRGA75-A`, with the prefix `IRGA75_COPY_`. The old `_MAYBE_*` variables were
+  bytes of that record.
+- Changed: data block `QCL-L` (CH-LAE 2005): `N2O_DRY`, `CO2_DRY` and `H2O_DRY` are now `N2O` (nmol mol-1), `CO2`
+  (umol mol-1) and `H2O` (mmol mol-1). The sample air was not dried, so the values are not dry mole fractions.
+- Docs: the notes of the three blocks give the campaigns, the meaning of the status values and the scaling.
+
 ## v2.0.3 | 28 Jun 2026
 
 - Fixed: the avoid-duplicates check scanned the whole output folder (`file_id='*'`), so plots, logs and settings
