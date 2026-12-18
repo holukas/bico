@@ -1,36 +1,42 @@
 # QCL-ISO
 
-!!! THIS FORMAT IS UNCERTAIN, SEE DETAILS BELOW
+Aerodyne QCLAS for the CO2 isotopologues at CH-LAE, 16 May to 17 June 2008 (setup periods `2008_2` and
+`2008_3`). The campaign is described in Sturm, Eugster and Knohl (2012), Agricultural and Forest Meteorology 152,
+73-82, https://doi.org/10.1016/j.agrformet.2011.09.007.
 
 ## Variables
 
-- DATA_SIZE ... Data size of current data block, number of bytes in QCL record
-  (2 = missing, 26 = available)
-- STATUS_CODE ... Status information and extension variant information
-    - Most significant bits of this byte (bits 4–7) contain the VARIANT information
-        - On Windows systems (LSB): bits 0-3
-        - Gives variant information according to Table 2 in WE's [sonicread.pdf](../../../docs/sonicread_20190503.pdf)
-        - Example: "6" means variant 6 as listed in Table 2
-    - Least significant bits (bits 0–3) contain STATUS information
-        - On Windows systems (LSB): bits 4-7
-        - converted to integers yields:
-            - 0 ... Status OK (binary 0000), no bits set
-            - 1 ... Old data used (0001), bit 1 set
-            - 2 ... QCL did not respond (0010), bit 2 set
-            - 8 ... QCL data missing (1000), bit 4 set
-        - Original information found in ```extdata.h```:
-            - define QCL_STATUS_OK 0000 /* no bits set    */
-            - define QCL_OLD_DATA_USED 0001 /* bit 1 set    */
-            - define QCL_DID_NOT_RESPOND 0002 /* bit 2 set    */
-            - define QCL_DATA_MISSING 0010 /* bit 4 set    */
-- 12C16O18O ... --> uncertain format
-- 12C16O2 ... --> uncertain format
-- 13C16O2 ... --> uncertain format
-- CO2_CALIBRATED ... --> uncertain format
-- d13C ... --> uncertain format
-- d18O ... --> uncertain format
+- DATA_SIZE ... number of bytes in the QCL record (2 = missing, 26 = available)
+- STATUS_CODE ... status of the QCL record and the extension variant, one byte
+    - High nibble: VARIANT of the extension (Table 2 of [sonicread.pdf](../../../docs/sonicread_20190503.pdf)).
+      bico reads the bits from the most significant bit, so this is `bit_pos_start` 0 to 4.
+    - Low nibble: STATUS (`bit_pos_start` 4 to 8), from ```extdata.h```:
+        - 0 ... QCL_STATUS_OK: a new QCL value
+        - 1 ... QCL_OLD_DATA_USED: the previous QCL value is repeated, because the QCL is slower than the 20 Hz sonic
+        - 2 ... QCL_DID_NOT_RESPOND
+        - 8 ... QCL_DATA_MISSING (octal 0010)
+    - CH-LAE 2008: STATUS_CODE is 32 or 33 (variant 2, status 0 or 1). The QCL sent 10 Hz, so every second record
+      has status 1.
+- 12C16O18O, 12C16O2, 13C16O2 ... mole fractions of the isotopologues from the spectral fit, not calibrated,
+  umol mol-1. The rare isotopologues are scaled by their natural abundance, so all three read near the total CO2.
+- CO2_CALIBRATED ... total CO2, calibrated every hour on the WMO scale, umol mol-1. The sample air was dried
+  (membrane drier), so this is a dry mole fraction.
+- d13C, d18O ... delta values of CO2, permil (VPDB-CO2 scale)
 
---> Assuming all are in dry mole fraction, as this was also the case for other QCL data.
+## Scaling
+
+The QCL sends integers. The gains give the units above:
+
+| Variable | Raw value (example) | Gain | Offset | Value |
+|---|---|---|---|---|
+| 12C16O2 | 396740 | 1000 | 0 | 396.7 umol mol-1 |
+| CO2_CALIBRATED | 3885480 | 10000 | 0 | 388.5 umol mol-1 |
+| d13C | 9910719 | 10000 | 1000 | -8.93 permil |
+| d18O | 10004360 | 10000 | 1000 | +0.44 permil |
+
+The factors of d13C and d18O follow from the values: they give plausible atmospheric values. They are not
+documented in the QCL software. Up to 2026-12-18, all variables had gain 1, the unit `nmol+1 mol-1` and the
+`datablock` key `QCL-L2`. The converted files of that time therefore name the columns `[QCL-L2]`.
 
 ## BICO Settings
 
@@ -41,17 +47,6 @@
 - Old data block in FCT: data_block_qcl_ver1_var2
 - FCT Source code: --> https://gitlab.ethz.ch/holukas/fct-flux-calculation-tool
 
-# Details
-
-- Isotope measurements
-- Columns were documented in the script `qcl.c` of the QCL eddy covariance data acquisition program `qclread`:
-  > V 1.04, 16.05.2008: new mode to add three more numbers to the
-    QCL with 12C16O18O, 12C16O2, and 13C16O2: 12CO2 calib, d13C, d18O  
-  > V 1.03, 23.08.2007: modification to be ready for the newest QCL
-   campaign with EMPA to measure 12C16O18O, 12C16O2, and 13C16O2
-- This is the QCL version 1 variant 2 according to Werner Eugster's Table 3 in sonicread.pdf (see folder `/docs`)
-- `QCL-ISO` and `QCL-L2` was used at site CH-LAE in 2008.
-
 ## Binary info
 
 - B...unsigned char, integer, 1 Byte
@@ -60,3 +55,14 @@
   Big-endian systems store the most significant byte of a word in the smallest address
 - --> https://docs.python.org/3/library/struct.html
 - --> https://docs.python.org/3.1/library/struct.html#format-characters
+
+# Details
+
+- Columns documented in the script `qcl.c` of the QCL data acquisition program `qclread`:
+  > V 1.04, 16.05.2008: new mode to add three more numbers to the
+    QCL with 12C16O18O, 12C16O2, and 13C16O2: 12CO2 calib, d13C, d18O
+  > V 1.03, 23.08.2007: modification to be ready for the newest QCL
+   campaign with EMPA to measure 12C16O18O, 12C16O2, and 13C16O2
+- This is QCL version 1, variant 2 of Table 3 in sonicread.pdf (see folder `/docs`). The variant in the
+  STATUS_CODE of the CH-LAE files is 2.
+- Valid data at CH-LAE: 16 May 2008 17:52 to 17 June 2008. In `2008_3` (to 30 June 2008) the block is empty.

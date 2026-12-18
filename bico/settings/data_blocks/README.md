@@ -71,9 +71,9 @@ writes data directly in ASCII, so its data blocks need no binary conversion — 
 | QCL-C2 | Aerodyne QCL (variant) | [.dblock](QCL-C2.dblock) | [.md](QCL-C2.md) |
 | QCL-C3 | Aerodyne QCL (variant) | [.dblock](QCL-C3.dblock) | — |
 | QCL-D | Aerodyne QCL (variant) | [.dblock](QCL-D.dblock) | [.md](QCL-D.md) |
-| QCL-ISO | Aerodyne QCL (isotopes) | [.dblock](QCL-ISO.dblock) | [.md](QCL-ISO.md) |
-| QCL-L | Aerodyne QCL (variant) | [.dblock](QCL-L.dblock) | [.md](QCL-L.md) |
-| QCL-L2 | Aerodyne QCL (variant) | [.dblock](QCL-L2.dblock) | [.md](QCL-L2.md) |
+| QCL-ISO | Aerodyne QCL (CO2 isotopes), CH-LAE 2008 | [.dblock](QCL-ISO.dblock) | [.md](QCL-ISO.md) |
+| QCL-L | Aerodyne QCL (N2O, CO2, H2O), CH-LAE 2005 | [.dblock](QCL-L.dblock) | [.md](QCL-L.md) |
+| QCL-L2 | no QCL data: copy of the LI-7500 record, CH-LAE 2005 | [.dblock](QCL-L2.dblock) | [.md](QCL-L2.md) |
 
 ## Gas analyzers — LGR (Los Gatos Research)
 
